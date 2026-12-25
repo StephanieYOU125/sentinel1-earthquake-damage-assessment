@@ -1,6 +1,12 @@
 # Sentinel-1 intensity change after the 2024 Hualien earthquake
 
-## Expanded inventory · 18 sites\n\n[Coordinates and updated charts](all18/README.md) · [Coordinate CSV](all18/building_geometry.csv)\n\nThe expanded run covers 18 sampling points and 17 polygons. Earlier studies below retain their original samples.\n\n## Eight buildings sampled four ways
+## Expanded inventory · 18 sites
+
+[Coordinates and updated charts](all18/README.md) · [Coordinate CSV](all18/building_geometry.csv)
+
+The expanded run covers 18 sampling points and 18 polygons. Earlier studies below retain their original samples.
+
+## Eight buildings sampled four ways
 
 [Footprint analysis and reproducible code](footprints/README.md) · [Building-level results](footprints/results.md)
 
