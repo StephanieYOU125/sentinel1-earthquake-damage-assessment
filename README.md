@@ -1,5 +1,17 @@
 # Sentinel-1 intensity change after the 2024 Hualien earthquake
 
+## Eight buildings sampled four ways
+
+[Footprint analysis and reproducible code](footprints/README.md) · [Building-level results](footprints/results.md)
+
+| Sampling method | Centroid | 10 m radius | 20 m radius | Building footprint |
+|---|---:|---:|---:|---:|
+| Sites reaching 2 dB | 6/8 | 4/8 | 4/8 | 3/8 |
+
+The same eight outlines anchor all four methods. Only B01, B03 and B08 meet the threshold across all methods. This sample and its centroids differ from the address-based study below.
+
+## Twelve candidate locations sampled by address
+
 At **9 of 12 candidate building locations**, at least one Sentinel-1 observation crossed the 2 dB threshold. Only one location crossed it in both viewing directions. The choice of orbit therefore changes which sites a reviewer would inspect.
 
 [V4 results and site IDs](results/v4.md) · [Data provenance and workflow](METHODS.md)
