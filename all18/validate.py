@@ -1,85 +1,88 @@
-"""Run python3 validate.py > validation.md in all18. Standard library only."""
-from itertools import product
-from pathlib import Path
-from math import comb, isfinite
+"""Reproduce the Hualien building analysis from zonal summaries."""
 import csv
+from pathlib import Path
+from collections import Counter
 
-def sites(*numbers):
-    return {f'B{i:02d}' for i in numbers}
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'results'
+OUT.mkdir(exist_ok=True)
 
-# Exploratory assignments based on evidence.md, independent of the 2 dB rule.
-positive = sites(2,4,6,12)
-negative = sites(15,16,17)
-all_ids = sites(*range(1,19))
-channels = list(product(['ASC','DSC'],['VV','VH']))
-methods = ['point','buffer_10m','buffer_20m','footprint']
-data = {}
-with Path(__file__).with_name('building_sar_sampling.csv').open(encoding='utf-8-sig') as f:
-    for r in csv.DictReader(f):
-        k = r['Building_ID'],r['Method'],(r['Orbit'],r['Polarization'])
-        if k in data or int(r['Valid_pixel_count']) < 1:
-            raise ValueError(k)
-        for stat in ('Mean','Median'):
-            v = float(r[stat+'_abs_delta_dB'])
-            if not isfinite(v) or v < 0:
-                raise ValueError(k)
-        data[k] = r
-if set(data) != set(product(all_ids,methods,channels)):
-    raise ValueError('Expected 18 sites by four methods by four channels')
+def write(name, rows):
+    with (OUT / name).open('w', newline='') as f:
+        csv.writer(f).writerows(rows)
 
-def score(i, method='footprint', stat='Median', omit=False):
-    return max(float(data[i,method,c][stat+'_abs_delta_dB']) for c in channels
-               if not (omit and i=='B03' and c[0]=='DSC'))
+with (ROOT / "building_sar_sampling.csv").open(encoding='utf-8-sig') as f:
+    rows = list(csv.DictReader(f))
+ids = [f'B{i:02}' for i in range(1, 19)]
+channels = ['ASC VV', 'ASC VH', 'DSC VV', 'DSC VH']
+samples = {(r['Building_ID'], r['Method'], r['Orbit']+' '+r['Polarization']): r for r in rows}
+assert len(samples) == len(rows) == 288
+positive = {'B02','B04','B06','B08','B12'}
+negative = {'B13','B15','B16','B17'}
+demolition = {'B01','B03'}
 
-def flags(ids,t,**kwargs):
-    return {i for i in ids if score(i,**kwargs)>=t}
+def flags(b, method='footprint', threshold=2):
+    field = f'Fraction_ge_{threshold}dB'
+    return [int(float(samples[b, method, c][field]) >= .5) for c in channels]
 
-def fisher(a,b,c,d):
-    """Two-sided Fisher test by fixed-margin probability ordering."""
-    pos,neg,hits = a+b,c+d,a+c
-    def weight(x):
-        return comb(pos,x)*comb(neg,hits-x)
-    return sum(weight(x) for x in range(max(0,hits-neg),min(pos,hits)+1)
-               if weight(x)<=weight(a))/comb(pos+neg,hits)
+sensitivity = [['method','threshold_dB','min_pixels','exclude_demolition','flagged','total']]
+counts = {b:min(int(samples[b,'footprint',c]['Valid_pixel_count']) for c in channels) for b in ids}
+for method in sorted({r['Method'] for r in rows}):
+    settings = [(1,False)]
+    if method == 'footprint':
+        settings += [(1,True),(3,False),(5,False),(3,True)]
+    for minimum, exclude in settings:
+        subset = [b for b in ids if (method!='footprint' or counts[b]>=minimum)
+                  and not (exclude and b in demolition)]
+        for t in (1,2,3):
+            n = sum(any(flags(b,method,t)) for b in subset)
+            sensitivity.append([method,t,minimum,exclude,n,len(subset)])
+write('sensitivity.csv', sensitivity)
 
-def pct(a,b):
-    return f'{a/b:.1%}' if b else 'NA'
+names = channels + ['ASC combined','DSC combined','All combined']
+table = [['ID','pixels',*names,'reference','outcome']]
+scores = [Counter() for _ in names]
+overlap = Counter()
+for b in ids:
+    f = flags(b)
+    a,d = int(any(f[:2])), int(any(f[2:]))
+    overlap[a,d] += 1
+    f += [a,d,int(a or d)]
+    ref = 'excluded'
+    if b in demolition:
+        outcome = 'demolition'
+    elif counts[b] < 3:
+        outcome = 'insufficient pixels'
+    elif b not in positive | negative:
+        outcome = 'uncertain reference'
+    else:
+        ref = 'positive' if b in positive else 'negative'
+        for score, predicted in zip(scores,f):
+            outcome = ('T' if predicted == (b in positive) else 'F') + ('P' if predicted else 'N')
+            score[outcome] += 1
+    table.append([b,counts[b],*f,ref,outcome])
+write('buildings.csv',table)
 
-def names(s):
-    return ', '.join(sorted(s)) or '—'
+def pct(n,d):
+    return f'{n/d:.1%}' if d else 'NA'
 
-def table(cols,rows):
-    print('| '+' | '.join(cols)+' |')
-    print('|'+'---|'*len(cols))
-    for row in rows:
-        print('| '+' | '.join(map(str,row))+' |')
-    print()
+metrics = [['channel','TP','FP','FN','TN','accuracy','precision','recall','specificity','F1']]
+for name, score in zip(names,scores):
+    a,b,c,d = [score[k] for k in ('TP','FP','FN','TN')]
+    metrics.append([name,a,b,c,d,pct(a+d,a+b+c+d),pct(a,a+b),pct(a,a+c),pct(d,b+d),pct(2*a,2*a+b+c)])
+write('metrics.csv',metrics)
+assert overlap == {(1,0):4,(0,1):4,(1,1):1,(0,0):9}
+assert metrics[-1][1:5] == [3,2,2,2]
+print(metrics[-1])
 
-low = {i for i in all_ids if min(int(data[i,'footprint',c]['Valid_pixel_count']) for c in channels)<3}
-paired = all_ids-sites(1,3)
-print("""# Sensitivity of Hualien SAR screening
-
-[Evidence](evidence.md) · [Input](building_sar_sampling.csv) · [Rebuild script](validate.py)
-
-Run `python3 validate.py > validation.md` from all18. Each building counts once. Compute the absolute pixel change, take the within-zone median per channel, then the maximum across both orbits and polarizations. Use unrounded values ≥ the threshold. The mean variant replaces the within-zone median only.
-
-## Flagged buildings by sampling method
-""")
-table(['Zone','Statistic','1 dB','2 dB','3 dB'],([m,s]+[len(flags(all_ids,t,method=m,stat=s)) for t in (1,2,3)] for m,s in product(methods,['Median','Mean'])))
-print('## Footprint exclusions\n\nLow support means fewer than three valid footprint pixels in any channel ('+names(low)+'). The partial-orbit scenario keeps B03 ascending only. Other rows retain both orbits.\n')
-scenarios=[('All',all_ids,False),('Remove B01 entirely and only the descending channel pair at B03',all_ids-sites(1),True),('Remove B01 and B03',paired,False),('Remove low support',all_ids-low,False),('Both exclusions',paired-low,False)]
-table(['Scenario','N','1 dB','2 dB','3 dB','2 dB rate'],([label,len(ids)]+[len(flags(ids,t,omit=o)) for t in (1,2,3)]+[pct(len(flags(ids,2,omit=o)),len(ids))] for label,ids,o in scenarios))
-print('## Site audit at 2 dB\n')
-table(['ID','Median score','Mean score','Median flag','Mean flag','Provisional reference'],([i,f'{score(i):.3f}',f'{score(i,stat="Mean"):.3f}',int(score(i)>=2),int(score(i,stat='Mean')>=2),'Damage' if i in positive else 'No apparent damage' if i in negative else 'Excluded'] for i in sorted(all_ids)))
-print("""## Exploratory comparison with field reports
-
-Use documented column or structural damage versus no reported or obvious damage. Exclude B01/B03 for demolition, B05/B07/B08/B09/B10/B11/B18 for uncertain timing, evidence or block identity, and B13/B14 for minor damage. B02 refers to initial damage only. These assignments need acquisition-date and polygon checks. They were made after examining the data. This selected subset cannot estimate citywide performance.
-
-Fisher's exact test compares the two reference groups using the two-sided fixed-margin test. NA means a zero denominator. Thresholds are descriptive alternatives, with no adjustment for multiple tests.
-""")
-rows=[]
-for s,t in product(['Median','Mean'],[1,2,3]):
-    h=flags(positive|negative,t,stat=s)
-    a,b,c,d=map(len,[positive&h,positive-h,negative&h,negative-h])
-    rows.append([s,t,a,b,c,d,pct(a,a+c),pct(a,a+b),pct(2*a,2*a+b+c),f'{fisher(a,b,c,d):.4f}'])
-table(['Statistic','dB','TP','FN','FP','TN','Precision','Recall','F1','Fisher p'],rows)
+# Two-sided exact tests for the report's paired and reference comparisons.
+from math import comb
+left, right = overlap[1,0], overlap[0,1]
+n = left + right
+mcnemar = min(1., 2 * sum(comb(n,k) for k in range(min(left,right)+1)) / 2**n)
+def weight(k):
+    return comb(a+c,k)*comb(b+d,a+b-k)
+fisher = sum(weight(k) for k in range(a+b+1) if weight(k)<=weight(a))/comb(a+b+c+d,a+b)
+write('tests.csv', [['test','N','two_sided_p'],['McNemar',len(ids),mcnemar],['Fisher',a+b+c+d,fisher]])
+assert flags('B16')[2] == 1
+assert ['footprint',2,1,True,7,16] in sensitivity

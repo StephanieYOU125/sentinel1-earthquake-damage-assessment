@@ -1,3 +1,5 @@
+> Historical address-based analysis. See [current footprint methods](all18/validation.md) for the final analysis.
+
 # Measurements and evidence
 
 ## From radar scenes to candidate sites

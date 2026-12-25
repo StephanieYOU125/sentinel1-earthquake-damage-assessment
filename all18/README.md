@@ -1,3 +1,5 @@
+[Current validation](validation.md) · [Return to portfolio](../README.md)
+
 # December 2023 reference geometry · 18 sites
 
 [Coordinate table](building_geometry.csv) · [Channel measurements](building_sar_sampling.csv)

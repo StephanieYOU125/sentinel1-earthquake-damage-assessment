@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hualien · Sentinel-1 screening</title>
+<style>
+body{background:#f2f5f4;color:#103349;font:16px/1.5 system-ui;margin:auto;max-width:1020px;padding:4vw}h1{font-size:clamp(28px,5vw,54px);letter-spacing:-.04em;line-height:1.08;margin:14px 0}small{letter-spacing:.15em;font-weight:700;color:#126e68}
+section,select{background:white;padding:16px;border:1px solid #cadad8;border-radius:12px}select{padding:9px;font:inherit;margin:5px 8px 5px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}h2{margin:0 0 10px}svg{width:100%}circle{cursor:pointer;stroke:white;stroke-width:1.5}text{font-size:11px;fill:#103349}table{width:100%;text-align:left}td{padding:8px 0;border-bottom:1px solid #eee}strong{color:#006a64} @media(max-width:740px){main{grid-template-columns:1fr}}
+</style>
+<small>TAIWAN / 03 APR 2024</small><h1>Hualien earthquake screening</h1>
+<p>Explore 18 sites across four Sentinel-1 channels. A site is flagged when at least half the valid pixels in any channel meet the selected absolute change threshold.</p>
+<label>Sampling <select id="method"><option value="footprint">Footprint</option><option value="point">Centroid</option><option value="buffer_10m">10 m buffer</option><option value="buffer_20m">20 m buffer</option></select></label>
+<label>Threshold <select id="threshold"><option value="1">1 dB</option><option value="2" selected>2 dB</option><option value="3">3 dB</option></select></label>
+<label>Site <select id="site"></select></label>
+<main><section><h2 id="summary"></h2><span style="color:#ad470e">● Flagged</span>　● Unflagged　◎ Selected
+<svg viewBox="0 0 420 310" aria-label="Site distribution, north up"></svg>Centroid locations · North up · Select a dot or use the site menu.</section>
+<section><h2 id="title"></h2><table><thead><tr><th>Channel</th><th>Pixels</th><th>Meeting threshold</th></tr></thead><tbody></tbody></table><p id="note"></p><hr><strong>Validation subset · 9 sites</strong><p id="matrix"></p>Reference labels stay fixed when settings change. The report uses footprints at 2 dB.</section></main>
+<p>5 Apr · B01 demolition began &nbsp; / &nbsp; 8 Apr · ASC &nbsp; / &nbsp; 9 Apr · B03 demolition began &nbsp; / &nbsp; 10 Apr · DESC</p>
+<p>Radar changes can reflect demolition, viewing geometry or surrounding surfaces. Field evidence is needed to assess structural damage.</p>
+<script>
+const data=DATA_HERE, q=x=>document.querySelector(x),site=q('#site');
+site.innerHTML=Object.keys(data).map(id=>'<option>'+id+'</option>').join('');site.value='B16';
+function draw(){
+let total=0,tp=0,fp=0,points='';
+for(const [id,[lon,lat,methods,ref]] of Object.entries(data)){
+const values=methods[q('#method').value],t=+q('#threshold').value,flag=Object.values(values).some(v=>v[t]>=.5);
+if(flag){total++;if(ref==='positive')tp++;if(ref==='negative')fp++}
+const selected=id===site.value;
+points+='<circle data-id="'+id+'" cx="'+(25+(lon-121.591)*10400)+'" cy="'+(280-(lat-23.971)*11400)+'" r="'+(selected?9:5)+'" fill="'+(flag?'#c55317':'#103349')+'"><title>'+id+'</title></circle>';
+if(selected){
+q('#title').textContent=id+' · '+(flag?'Flagged':'Unflagged');
+q('tbody').innerHTML=['ASCVV','ASCVH','DSCVV','DSCVH'].map(k=>'<tr><td>'+k.replace('DSC','DESC')+'</td><td>'+values[k][0]+'</td><td>'+ (100*values[k][t]).toFixed(1)+'%</td></tr>').join('');
+q('#note').textContent='Reference: '+ref+' · '+lat.toFixed(5)+'° N, '+lon.toFixed(5)+'° E';
+}}
+q('svg').innerHTML=points;q('#summary').textContent=total+' / 18 flagged';
+q('#matrix').textContent='TP '+tp+' · FP '+fp+' · FN '+(5-tp)+' · TN '+(4-fp);
+}
+q('svg').onclick=e=>{if(e.target.dataset.id){site.value=e.target.dataset.id;draw()}};document.onchange=draw;draw();
+</script></html>

@@ -1,67 +1,52 @@
-# Sentinel-1 intensity change after the 2024 Hualien earthquake
+# Sentinel-1 earthquake screening in Hualien, Taiwan
 
-## Expanded inventory · 18 sites
+**Wun-Sin You · Remote sensing portfolio · April 2024 earthquake**
 
-[Coordinates and updated charts](all18/README.md) · [Coordinate CSV](all18/building_geometry.csv)
+[Interactive explorer](all18/index.html) · [Validation results](all18/validation.md) · [Sampling workflow](all18/README.md) · [Field evidence](all18/evidence.md)
 
-The expanded run covers 18 sampling points and 18 polygons. Earlier studies below retain their original samples.
+Can satellite radar help prioritize post-earthquake inspections? Two viewing directions each flagged **5 of 18 buildings**, but only one building appeared in both sets. Demolition had already started at that site.
 
-## Eight buildings sampled four ways
+![Footprint backscatter change for 18 sites](all18/01_footprint_change.png)
 
-[Footprint analysis and reproducible code](footprints/README.md) · [Building-level results](footprints/results.md)
+*Mean absolute change in dB. The screening rule below uses pixel fractions.*
 
-| Sampling method | Centroid | 10 m radius | 20 m radius | Building footprint |
-|---|---:|---:|---:|---:|
-| Sites reaching 2 dB | 6/8 | 4/8 | 4/8 | 3/8 |
+## What changed between passes?
 
-The same eight outlines anchor all four methods. Only B01, B03 and B08 meet the threshold across all methods. This sample and its centroids differ from the address-based study below.
+Sentinel-1A observed Hualien before and after the 3 April earthquake. The ascending pair spans 27 March–8 April and the descending pair spans 29 March–10 April. Both include VV and VH. Each channel was evaluated separately within pre-event footprints.
 
-## Twelve candidate locations sampled by address
+A building was flagged if **at least 50% of valid pixels changed by at least 2 dB in absolute value** in any one channel.
 
-At **9 of 12 candidate building locations**, at least one Sentinel-1 observation crossed the 2 dB threshold. Only one location crossed it in both viewing directions. The choice of orbit therefore changes which sites a reviewer would inspect.
+| Ascending only | Both | Descending only | Neither |
+|---|---|---|---|
+| B04, B06, B07, B09 | B01 | B03, B08, B15, B16 | 9 buildings |
 
-[V4 results and site IDs](results/v4.md) · [Data provenance and workflow](METHODS.md)
+Removing B01 and B03 reduced the flagging rate from 9/18 to 7/16. [Demolition timing](all18/demolition_timeline.csv) complicates interpretation of the two passes.
 
-![Signed Sentinel-1 changes across Hualien City in four channels](figures/Report_Signed_Intensity_Changes.jpg)
+## How well did the flags match documented damage?
 
-*Red indicates increased backscatter and blue indicates decreased backscatter. Purple markers locate candidate sites. Nearby markers overlap at city scale.*
+Nine sites qualified for validation, of which five were flagged. This subset was selected by reference evidence, demolition timing and pixel availability. It differs from the nine flagged sites above.
 
-[All maps, threshold analysis and the B01 case](figures/README.md)
+| Observation | Accuracy | Precision | Recall | Specificity | F1 |
+|---|---:|---:|---:|---:|---:|
+| Ascending | 66.7% | 100% | 40% | 100% | 57.1% |
+| Descending | 33.3% | 33.3% | 20% | 50% | 25% |
+| Combined | 55.6% | 60% | 60% | 50% | 60% |
 
-## How much does location matter?
+Adding descending observations recovered B08 and introduced two false positives, B15 and B16. These nine selected cases cannot establish citywide accuracy. Structural assessment still requires independent evidence.
 
-At 2 dB, the union fell from 9/12 at points to 7/12 for 10 m buffers and 5/12 for 20 m buffers. 
+## Run locally
 
-![Absolute change by site, channel and sampling radius](figures/Building_Response_Heatmap.jpg)
-
-**Moving the sampling point changed the screening result at 11 of 12 sites** for at least one of eight neighboring cells. B03 alone met the 2 dB criterion at all nine positions. [Inspect the coordinate sensitivity check](figures/README.md#coordinate-sensitivity).
-
-## What the satellite recorded
-
-| Relative orbit | Before 3 April (Taiwan time) | After | Channels | Flagged points at 2 dB |
-|---|---|---|---|---:|
-| Ascending 69 | 27 March 2024 | 8 April 2024 | VV, VH | 3/12 |
-| Descending 105 | 29 March 2024 | 10 April 2024 | VV, VH | 7/12 |
-
-Two sites appeared only in ascending observations and six only in descending observations. The exact paired test gives **p = 0.2891**. These few observations provide limited evidence for a systematic difference. The acquisition dates also differ, so the comparison cannot isolate viewing geometry.
-
-## Reproduce the tables
-
-Run from the repository root with Python 3.10 or later. The analysis uses the standard library.
+From the repository root with Python 3.9+ (standard library):
 
 ```sh
-python3 -m unittest -v
-python3 v4.py
+python3 all18/validate.py
+python3 all18/dashboard.py
 ```
 
-The first command checks the archived results and edge cases. The second rebuilds [the summary](results/v4.md). No satellite download is needed for these steps.
+Open **all18/index.html** locally in a browser. GitHub's file viewer shows source code. Select a site, sampling area and threshold to explore the 288 measurements. [Rebuilding from processed rasters](all18/README.md) requires additional GIS packages and external inputs.
 
-| Input | What can be reproduced |
-|---|---|
-| [V4 site statistics](data/v4.csv) | Primary analysis across both orbits, two polarizations and three sampling scales |
-| [Legacy point changes (analyze.py only)](data/points.csv) | VV, VH and combined counts at 1, 2 and 3 dB for one image pair |
-| [Paired counts](data/paired.csv) | Orbit totals, overlap, paired difference and exact McNemar test from the report |
+## Project background
 
-**Interpretation.** The 75% figure describes screening yield among selected sites. It cannot establish damage detection accuracy. The sample lacks independently verified unaffected controls. Demolition and other surface changes may also affect backscatter.
+I developed this portfolio implementation from a University of Tokyo Remote Sensing group assignment. My focus was building-level SAR analysis, spatial sampling, and comparison with damage and demolition records. The wider citywide analysis was collaborative. This repository documents the implementation and its limitations.
 
-This release starts from exported measurements and reported counts. Raw scenes, image processing and independent damage validation are outside the reproducible portion of this release.
+[Earlier experiments and version history](archive/README.md)

@@ -1,0 +1,19 @@
+ID,pixels,ASC VV,ASC VH,DSC VV,DSC VH,ASC combined,DSC combined,All combined,reference,outcome
+B01,5,1,0,1,0,1,1,1,excluded,demolition
+B02,9,0,0,0,0,0,0,0,positive,FN
+B03,3,0,0,0,1,0,1,1,excluded,demolition
+B04,14,1,0,0,0,1,0,1,positive,TP
+B05,1,0,0,0,0,0,0,0,excluded,insufficient pixels
+B06,7,0,1,0,0,1,0,1,positive,TP
+B07,8,0,1,0,0,1,0,1,excluded,uncertain reference
+B08,5,0,0,0,1,0,1,1,positive,TP
+B09,8,0,1,0,0,1,0,1,excluded,uncertain reference
+B10,14,0,0,0,0,0,0,0,excluded,uncertain reference
+B11,2,0,0,0,0,0,0,0,excluded,insufficient pixels
+B12,7,0,0,0,0,0,0,0,positive,FN
+B13,7,0,0,0,0,0,0,0,negative,TN
+B14,1,0,0,0,0,0,0,0,excluded,insufficient pixels
+B15,7,0,0,1,0,0,1,1,negative,FP
+B16,6,0,0,1,0,0,1,1,negative,FP
+B17,10,0,0,0,0,0,0,0,negative,TN
+B18,12,0,0,0,0,0,0,0,excluded,uncertain reference
