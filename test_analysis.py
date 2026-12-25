@@ -20,3 +20,13 @@ class Analysis(unittest.TestCase):
     def test_paired(self):
         self.assertEqual(exact(2, 6), 74/256)
         self.assertEqual(exact(0, 0), 1)
+
+
+class V4(unittest.TestCase):
+    def test_grid(self):
+        from v4 import report, rows
+        data = rows(ROOT / "data/v4.csv")
+        self.assertEqual(report(data), (ROOT / "results/v4.md").read_text(encoding="utf-8"))
+        for invalid in (data[:-1], data + data[:1]):
+            with self.assertRaises(ValueError):
+                report(invalid)

@@ -2,7 +2,9 @@
 
 At **9 of 12 candidate building locations**, at least one Sentinel-1 observation crossed the 2 dB threshold. Only one location crossed it in both viewing directions. The choice of orbit therefore changes which sites a reviewer would inspect.
 
-[Results and site IDs](results/summary.md) · [Data provenance and workflow](METHODS.md)
+[V4 results and site IDs](results/v4.md) · [Data provenance and workflow](METHODS.md)
+
+At 2 dB, the union fell from 9/12 at points to 7/12 for 10 m buffers and 5/12 for 20 m buffers. The legacy single-pair export uses different measurements. Run analyze.py only for historical comparison.
 
 ## What the satellite recorded
 
@@ -19,16 +21,17 @@ Run from the repository root with Python 3.10 or later. The analysis uses the st
 
 ```sh
 python3 -m unittest -v
-python3 analyze.py
+python3 v4.py
 ```
 
-The first command checks the archived results and edge cases. The second rebuilds [the summary](results/summary.md). No satellite download is needed for these steps.
+The first command checks the archived results and edge cases. The second rebuilds [the summary](results/v4.md). No satellite download is needed for these steps.
 
 | Input | What can be reproduced |
 |---|---|
-| [Point changes](data/points.csv) | VV, VH and combined counts at 1, 2 and 3 dB for one image pair |
+| [V4 site statistics](data/v4.csv) | Primary analysis across both orbits, two polarizations and three sampling scales |
+| [Legacy point changes](data/points.csv) | VV, VH and combined counts at 1, 2 and 3 dB for one image pair |
 | [Paired counts](data/paired.csv) | Orbit totals, overlap, paired difference and exact McNemar test from the report |
 
 **Interpretation.** The 75% figure describes screening yield among selected sites. It cannot establish damage detection accuracy. The sample lacks independently verified unaffected controls. Demolition and other surface changes may also affect backscatter.
 
-This release starts from exported measurements and reported counts. Raw scenes, image processing, buffer results and independent damage validation are outside the reproducible portion of this release.
+This release starts from exported measurements and reported counts. Raw scenes, image processing and independent damage validation are outside the reproducible portion of this release.
