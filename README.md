@@ -4,7 +4,19 @@ At **9 of 12 candidate building locations**, at least one Sentinel-1 observation
 
 [V4 results and site IDs](results/v4.md) · [Data provenance and workflow](METHODS.md)
 
-At 2 dB, the union fell from 9/12 at points to 7/12 for 10 m buffers and 5/12 for 20 m buffers. The legacy single-pair export uses different measurements. Run analyze.py only for historical comparison.
+![Signed Sentinel-1 changes across Hualien City in four channels](figures/Report_Signed_Intensity_Changes.jpg)
+
+*Red indicates increased backscatter and blue indicates decreased backscatter. Purple markers locate candidate sites. Nearby markers overlap at city scale.*
+
+[All maps, threshold analysis and the B01 case](figures/README.md)
+
+## How much does location matter?
+
+At 2 dB, the union fell from 9/12 at points to 7/12 for 10 m buffers and 5/12 for 20 m buffers. 
+
+![Absolute change by site, channel and sampling radius](figures/Building_Response_Heatmap.jpg)
+
+**Moving the sampling point changed the screening result at 11 of 12 sites** for at least one of eight neighboring cells. B03 alone met the 2 dB criterion at all nine positions. [Inspect the coordinate sensitivity check](figures/README.md#coordinate-sensitivity).
 
 ## What the satellite recorded
 
@@ -29,7 +41,7 @@ The first command checks the archived results and edge cases. The second rebuild
 | Input | What can be reproduced |
 |---|---|
 | [V4 site statistics](data/v4.csv) | Primary analysis across both orbits, two polarizations and three sampling scales |
-| [Legacy point changes](data/points.csv) | VV, VH and combined counts at 1, 2 and 3 dB for one image pair |
+| [Legacy point changes (analyze.py only)](data/points.csv) | VV, VH and combined counts at 1, 2 and 3 dB for one image pair |
 | [Paired counts](data/paired.csv) | Orbit totals, overlap, paired difference and exact McNemar test from the report |
 
 **Interpretation.** The 75% figure describes screening yield among selected sites. It cannot establish damage detection accuracy. The sample lacks independently verified unaffected controls. Demolition and other surface changes may also affect backscatter.
