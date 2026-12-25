@@ -1,0 +1,19 @@
+Building_ID,Name_ZH,English_working_name,Tag_project_history_not_as_of_SAR,ASC_2024_04_08_demolition_started,DSC_2024_04_10_demolition_started,Start_date,Date_or_action_status,Notes,Reference_lead
+B01,天王星大樓,Uranus Building,Red,yes,yes,2024-04-05,reported_start,Work began at 17:00,https://www.hl.gov.tw/News_Content.aspx?n=32725&s=155006
+B02,統帥大樓,Marshal Building,Red,no,no,2024-04-26,reported_start,Main structure removed by 2024-05-17,https://news.ipcf.org.tw/122997
+B03,花一邨,Huayicun Building (Beibin St.),Red,no,yes,2024-04-09,reported_start,Front building. Verify polygon extent,https://news.ipcf.org.tw/120652
+B04,國軍英雄館,Armed Forces Heroes House,Red,no,no,2025-08-07,project_record,Later demolition,https://www.cna.com.tw/news/aloc/202508070092.aspx
+B05,博愛街民宅,Bo'ai St. Residence,Red,no,no,,interval,After Apr 12 per project notes. Already started by mid-April report,https://news.housefun.com.tw/news/article/320994419804.html
+B06,翰品酒店,Chateau de Chine Hotel,Red,no,no,,scheduled,2024-07-31 scheduled for main structure,https://www.cna.com.tw/news/aloc/202407290235.aspx
+B07,更生日報,Keng Sheng Daily News,Yellow,no,no,,none_reported,Repair per project notes,
+B08,馥邑京華,Fuyi Jinghua,Red,no,no,2026-05-27,project_start,Complex-wide start. Verify block,https://www.cna.com.tw/news/aloc/202605270145.aspx
+B09,蓮花大樓,Lotus Building,Yellow,no,no,,retrofit,Weak-story retrofit,https://www.moi.gov.tw/News_Content.aspx?Create=1&n=4&s=338294
+B10,華爾街大樓,Wall Street Building,Yellow to Red,no,no,,retrofit,Verify date of tag revision,https://www.cna.com.tw/news/aloc/202601100097.aspx
+B11,鋼管紅茶,Gangguan Black Tea,Red,no,no,,unresolved,Conflicting later records. Verify Zhongshan Rd 201 and tag dates,
+B12,花女綜合大樓,Hualien Girls' High School - Comprehensive Building,Red,no,no,,unknown_start,April 16 procurement per project notes. Demolition reported in mid-April,https://news.housefun.com.tw/news/article/320994419804.html
+B13,吉興華廈,Jixing Apartments,Unverified,no,no,,none_reported,Minor finish cracks,
+B14,富臨門大樓,Fulinmen Building,Unverified,no,no,,none_reported,Minor finish damage,
+B15,昇園大樓,Shengyuan Building,Unverified,no,no,,none_reported,No damage reported,
+B16,兆豐銀行,Mega Bank Hualien Branch,Unverified,no,no,,none_reported,No damage reported,
+B17,花女美育大樓,Hualien Girls' High School - Arts Building,Unverified,no,no,,none_reported,No obvious damage reported,
+B18,藍天麗池,Azure Hotel - Front Building,Red after Apr 23,no,no,2024-05-04,reported_main_structure,Main structure work on 2024-05-04. June 7 was a target for completion and cleanup,https://news.tvbs.com.tw/life/2475908
